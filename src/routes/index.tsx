@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, Menu, PawPrint, Search, ShieldCheck, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { isValidBrazilianPhone, validateAnimalBatch } from "@/lib/censo-validation";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
@@ -24,11 +25,11 @@ function Home(){
  async function submit(e:FormEvent){e.preventDefault();setBusy(true);setNotice("");try{
   if(!f.consentimento)throw new Error("É necessário aceitar o aviso de privacidade.");
   if(!f.confirmou_responsavel)throw new Error("Confirme que você é responsável ou autorizado a cadastrar.");
-  if(!f.nome_tutor.trim()||f.telefone_tutor.replace(/\D/g,"").length<10)throw new Error("Informe nome e telefone válido com DDD.");
+  if(!f.nome_tutor.trim()||!isValidBrazilianPhone(f.telefone_tutor))throw new Error("Informe nome e telefone válido com DDD.");
   if(!f.rua||!f.chacara.trim())throw new Error("Selecione a rua e informe a identificação da chácara.");
   const current=f.nome_animal.trim()?{nome:f.nome_animal.trim(),especie:f.especie,sexo:f.sexo,raca:f.raca.trim(),porte:f.porte,cor:f.cor.trim(),idade_aproximada:f.idade_estimada.trim(),castrado:f.castrado,observacoes:f.observacoes.trim()}:null;
   const lista=[...animais.map(a=>({nome:a.nome_animal,especie:a.especie,sexo:a.sexo,raca:a.raca,porte:a.porte,cor:a.cor,idade_aproximada:a.idade_estimada,castrado:a.castrado,observacoes:a.observacoes})),...(current?[current]:[])];
-  if(!lista.length)throw new Error("Adicione pelo menos um animal.");
+  const animalError=validateAnimalBatch(lista);if(animalError)throw new Error(animalError);
   const payload={responsavel_nome:f.nome_tutor.trim(),telefone:f.telefone_tutor.trim(),email:f.email_tutor.trim()||null,rua_nome:f.rua.trim(),chacara_identificacao:f.chacara.trim(),numero:f.numero.trim(),endereco:f.numero.trim(),referencia:"",observacoes_chacara:f.observacoes.trim(),confirmou_responsavel:f.confirmou_responsavel,autoriza_nome_relatorio:false,consentimento_lgpd:true,animais:lista};
   const {data,error}=await (supabase as any).rpc("submit_public_request",{p_payload:payload});if(error)throw error;
   setProtocol(String(data));setNotice("Cadastro recebido! Guarde o protocolo: "+data);setResult(null);setF(initial);setAnimais([]);setMode("consulta");
