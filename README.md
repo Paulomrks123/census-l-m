@@ -24,3 +24,8 @@ cd <repository-name>
 npm i
 npm run dev
 ```
+
+
+## Ativação inicial e primeiro administrador
+
+Consulte [docs/ATIVACAO.md](docs/ATIVACAO.md) e execute o SQL de preparação [docs/ativacao-inicial.sql](docs/ativacao-inicial.sql) no SQL Editor do projeto conectado antes de receber cadastros reais.
