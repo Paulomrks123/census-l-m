@@ -67,7 +67,8 @@ begin
   if length(trim(coalesce(p_payload->>'chacara_identificacao',''))) < 1 then raise exception 'Informe a identificação da chácara.'; end if;
   if coalesce(p_payload->>'confirmou_responsavel','false') <> 'true' then raise exception 'Confirme que você é responsável ou autorizado.'; end if;
   v_animals := p_payload->'animais';
-  if coalesce(jsonb_typeof(v_animals),'') <> 'array' or jsonb_array_length(v_animals) < 1 or jsonb_array_length(v_animals) > 30 then raise exception 'Cadastre de 1 a 30 animais.'; end if;
+  if coalesce(jsonb_typeof(v_animals),'') <> 'array' then raise exception 'Informe a lista de animais.'; end if;
+  if jsonb_array_length(v_animals) < 1 or jsonb_array_length(v_animals) > 30 then raise exception 'Cadastre de 1 a 30 animais.'; end if;
   v_first := v_animals->0;
   v_phone := trim(p_payload->>'telefone');
   v_rua_id := nullif(p_payload->>'rua_id','')::uuid;
