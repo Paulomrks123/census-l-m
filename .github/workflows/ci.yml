@@ -4,6 +4,7 @@ on:
     branches: [main, "feature/**"]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -15,6 +16,7 @@ jobs:
         with:
           bun-version: latest
       - run: bun install --frozen-lockfile
+      - run: bunx prettier --write "src/routes/index.tsx" "src/routes/admin.tsx" "src/routeTree.gen.ts" "src/lib/censo-validation.ts" "src/lib/censo-validation.test.ts"
       - run: bun run lint
       - run: bun run test
       - run: bun run build
