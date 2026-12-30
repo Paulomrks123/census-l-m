@@ -70,6 +70,10 @@ begin
   v_first := v_animals->0;
   v_phone := trim(p_payload->>'telefone');
   v_rua_id := nullif(p_payload->>'rua_id','')::uuid;
+  if v_rua_id is null and nullif(trim(p_payload->>'rua_nome'),'') is not null then
+    select r.id into v_rua_id from public.ruas r join public.setores st on st.id=r.setor_id
+    where st.nome='Setor de Chácaras Lurdes Meireles' and lower(r.nome)=lower(trim(p_payload->>'rua_nome')) and r.ativo limit 1;
+  end if;
   v_chacara_id := nullif(p_payload->>'chacara_id','')::uuid;
   if v_rua_id is not null and not exists(select 1 from public.ruas where id=v_rua_id and ativo) then raise exception 'Rua inválida.'; end if;
   if v_chacara_id is not null and not exists(select 1 from public.chacaras where id=v_chacara_id and ativo) then raise exception 'Chácara inválida.'; end if;
