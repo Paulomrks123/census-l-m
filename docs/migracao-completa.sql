@@ -28,6 +28,7 @@ alter table public.solicitacao_animais enable row level security;
 drop policy if exists "Equipe lê animais da solicitação" on public.solicitacao_animais;
 create policy "Equipe lê animais da solicitação" on public.solicitacao_animais
 for select to authenticated using ((select public.is_staff((select auth.uid()))));
+grant select on public.solicitacao_animais to authenticated;
 
 alter table public.solicitacoes_publicas drop constraint if exists solicitacoes_publicas_status_check;
 alter table public.solicitacoes_publicas add constraint solicitacoes_publicas_status_check check (status in ('pendente','aprovado','rejeitado','correcao_solicitada'));
