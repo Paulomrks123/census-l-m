@@ -1,29 +1,38 @@
 # Ativação do Censo de Animais
 
-## Antes de abrir ao público
+## Ordem obrigatória de ativação
 
-1. Confirme que a migração base em `drizzle/migrations/0000_criar_base_censo_animais.sql` foi aplicada ao banco conectado.
-2. Abra o SQL Editor do projeto Supabase/Lovable Cloud e execute `docs/ativacao-inicial.sql`.
-3. Em Authentication, crie a conta do primeiro administrador. Volte ao SQL Editor e execute o INSERT de papel `admin` no final do script, substituindo o e-mail pelo e-mail exato da conta criada.
-4. Configure Authentication > URL Configuration com a URL pública do app e as URLs de redirecionamento usadas no ambiente.
-5. Publique pelo Lovable ou pelo pipeline de hospedagem conectado ao branch principal.
+1. Confirme que `drizzle/migrations/0000_criar_base_censo_animais.sql` foi aplicada no banco Supabase conectado.
+2. Execute `docs/ativacao-inicial.sql` no SQL Editor. Esse script prepara consentimento LGPD, bucket privado e as 11 ruas do setor.
+3. Execute `docs/migracao-completa.sql` no SQL Editor. Esse script habilita múltiplos animais por solicitação, consulta de protocolo com validação dos quatro últimos dígitos do telefone e revisão com pedido de correção.
+4. Em Authentication > Users, crie a conta do primeiro administrador. Depois execute o INSERT comentado no final de `docs/ativacao-inicial.sql`, substituindo `SEU_EMAIL_ADMIN` pelo e-mail exato dessa conta.
+5. Configure Authentication > URL Configuration com a URL pública e os redirecionamentos de acesso.
+6. Faça testes com dados fictícios e contas de teste antes de divulgar o formulário.
 
-## O que já está implementado no código
+## Funcionalidades no código
 
-- Portal público em português para cadastro de responsável e um animal.
-- Consulta de status usando protocolo aleatório.
-- Painel com login Supabase, verificação de papel `admin`/`operador`, contadores e fila de solicitações.
-- Aprovação/rejeição da solicitação por RPC protegida.
-- Sem criação de usuários administradores pelo portal público.
+- Portal público com identidade visual do projeto original, responsivo e em português.
+- Cadastro de responsável, endereço da chácara e vários animais na mesma solicitação.
+- Consentimento LGPD e confirmação de responsabilidade.
+- Consulta do protocolo validada com os quatro últimos dígitos do telefone.
+- Painel com login Supabase, papéis `admin` e `operador`, indicadores e listas de solicitações, animais e responsáveis.
+- Administrador pode aprovar, rejeitar ou solicitar correção de uma solicitação.
+- Solicitações aprovadas geram um responsável e os animais associados.
+- O banco mantém trilha de auditoria pelas triggers da migração base.
 
-## Limitações conhecidas desta entrega
+## Pontos que ainda exigem configuração e validação
 
-- O formulário inicial registra um animal por solicitação. Cadastro de vários animais por responsável, edição completa de ruas/chácaras/animais, exportação PDF/CSV e upload de fotos ainda precisam de telas próprias.
-- O protocolo é uma credencial de acesso: quem o possuir pode consultar o status. Oriente o morador a não compartilhá-lo publicamente.
-- O painel mostra até 100 registros recentes por lista.
-- O script SQL deve ser aplicado manualmente no banco. A conexão GitHub não executa SQL no banco nem configura usuários/segredos.
-- Antes de usar com moradores, valide o fluxo completo em ambiente de teste e revise as políticas RLS, retenção de dados e aviso de privacidade com o responsável pelo tratamento LGPD.
+- Os dois scripts SQL precisam ser executados manualmente no projeto Supabase; o GitHub não executa migrações no banco.
+- A conta do primeiro administrador precisa ser criada e autorizada manualmente.
+- O portal e o painel dependem das variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` no ambiente de hospedagem.
+- O bucket privado é criado, mas a interface de upload de fotos e cartões de vacinação ainda precisa ser ligada ao fluxo de anexos antes de usar essa parte do processo.
+- Gerenciamento avançado de ruas, chácaras e animais, histórico completo de vacinação, PDF/CSV e relatórios ainda não estão integralmente reconstruídos nesta etapa.
+- O workflow do GitHub Actions precisa concluir lint, testes e build; não considere o sistema pronto para produção até esses checks passarem.
+- Revise políticas RLS, retenção de dados, aviso de privacidade e processo de atendimento LGPD com o responsável pelo tratamento.
 
-## Variáveis
+## Segurança
 
-O projeto usa `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` no navegador. A chave publishable é pública por projeto; **nunca** use `SUPABASE_SERVICE_ROLE_KEY` em variável `VITE_*` ou no frontend.
+- Não coloque `SUPABASE_SERVICE_ROLE_KEY` em variáveis `VITE_*` ou no frontend.
+- Não publique telefone, endereço, documentos ou fotografias de moradores.
+- O protocolo deve ser tratado como informação privada, mesmo com a verificação adicional dos quatro últimos dígitos do telefone.
+- Não cadastre dados reais até concluir as migrações e os testes de ponta a ponta.
