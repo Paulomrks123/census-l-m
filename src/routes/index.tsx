@@ -22,7 +22,13 @@ function Home(){
  const [f,setF]=useState<Form>(initial),[animais,setAnimais]=useState<Partial<Form>[]>([]),[mode,setMode]=useState<"cadastro"|"consulta">("cadastro"),[protocol,setProtocol]=useState(""),[result,setResult]=useState<any>(null),[phoneLast4,setPhoneLast4]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[menuOpen,setMenuOpen]=useState(false);
  const change=(k:keyof Form,v:string|boolean)=>setF(o=>({...o,[k]:v}));
  async function submit(e:FormEvent){e.preventDefault();setBusy(true);setNotice("");try{
-  const payload={nome_tutor:f.nome_tutor.trim(),telefone_tutor:f.telefone_tutor.trim(),email_tutor:f.email_tutor.trim()||null,rua_id:null,chacara_id:null,rua_nome:f.rua.trim(),chacara_nome:f.chacara.trim(),numero:f.numero.trim(),complemento:null,nome_animal:f.nome_animal.trim(),especie:f.especie,sexo:f.sexo,raca:f.raca.trim(),porte:f.porte.trim(),cor:f.cor.trim(),idade_estimada:f.idade_estimada.trim(),castrado:f.castrado,observacoes:f.observacoes.trim(),consentimento_lgpd:f.consentimento};
+  if(!f.consentimento)throw new Error("É necessário aceitar o aviso de privacidade.");
+  if(!f.nome_tutor.trim()||f.telefone_tutor.replace(/\\D/g,"").length<10)throw new Error("Informe nome e telefone válido com DDD.");
+  if(!f.rua||!f.chacara.trim())throw new Error("Selecione a rua e informe a identificação da chácara.");
+  const current=f.nome_animal.trim()?{nome:f.nome_animal.trim(),especie:f.especie,sexo:f.sexo,raca:f.raca.trim(),porte:f.porte,cor:f.cor.trim(),idade_aproximada:f.idade_estimada.trim(),castrado:f.castrado,observacoes:f.observacoes.trim()}:null;
+  const lista=[...animais.map(a=>({nome:a.nome_animal,especie:a.especie,sexo:a.sexo,raca:a.raca,porte:a.porte,cor:a.cor,idade_aproximada:a.idade_estimada,castrado:a.castrado,observacoes:a.observacoes})),...(current?[current]:[])];
+  if(!lista.length)throw new Error("Adicione pelo menos um animal.");
+  const payload={responsavel_nome:f.nome_tutor.trim(),telefone:f.telefone_tutor.trim(),email:f.email_tutor.trim()||null,rua_nome:f.rua.trim(),chacara_identificacao:f.chacara.trim(),numero:f.numero.trim(),endereco:f.numero.trim(),referencia:"",observacoes_chacara:f.observacoes.trim(),confirmou_responsavel:true,autoriza_nome_relatorio:false,consentimento_lgpd:true,animais:lista};
   const {data,error}=await (supabase as any).rpc("submit_public_request",{p_payload:payload});if(error)throw error;
   setProtocol(String(data));setNotice("Cadastro recebido! Guarde o protocolo: "+data);setResult(null);setF(initial);setAnimais([]);setMode("consulta");
  }catch(e:any){setNotice(e.message||"Não foi possível enviar o cadastro.");}finally{setBusy(false);}}
