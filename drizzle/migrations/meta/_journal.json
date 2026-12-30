@@ -15,6 +15,13 @@
       "when": 1798597000000,
       "tag": "0001_ativacao_censo_animais",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798600600000,
+      "tag": "0002_gestao_equipe_admin",
+      "breakpoints": true
     }
   ]
 }
