@@ -29,3 +29,8 @@ npm run dev
 ## Ativação inicial e primeiro administrador
 
 Consulte [docs/ATIVACAO.md](docs/ATIVACAO.md) e execute o SQL de preparação [docs/ativacao-inicial.sql](docs/ativacao-inicial.sql) no SQL Editor do projeto conectado antes de receber cadastros reais.
+
+
+## Migração funcional do censo
+
+Depois da migração base e do script de ativação, execute também [docs/migracao-completa.sql](docs/migracao-completa.sql). Ele habilita solicitações com múltiplos animais e consulta de protocolo com verificação telefônica. A ordem e os passos de configuração estão em [docs/ATIVACAO.md](docs/ATIVACAO.md).
