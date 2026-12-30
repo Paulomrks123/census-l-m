@@ -8,6 +8,13 @@
       "when": 1798593400474,
       "tag": "0000_criar_base_censo_animais",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798597000000,
+      "tag": "0001_ativacao_censo_animais",
+      "breakpoints": true
     }
   ]
 }
