@@ -22,8 +22,9 @@ function Home(){
  const [f,setF]=useState<Form>(initial),[animais,setAnimais]=useState<Partial<Form>[]>([]),[mode,setMode]=useState<"cadastro"|"consulta">("cadastro"),[protocol,setProtocol]=useState(""),[result,setResult]=useState<any>(null),[phoneLast4,setPhoneLast4]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[menuOpen,setMenuOpen]=useState(false);
  const change=(k:keyof Form,v:string|boolean)=>setF(o=>({...o,[k]:v}));
  async function submit(e:FormEvent){e.preventDefault();setBusy(true);setNotice("");try{
-  if(!f.consentimento)throw new Error("É necessário aceitar o aviso de privacidade.");\n  if(!f.confirmou_responsavel)throw new Error("Confirme que você é responsável ou autorizado a cadastrar.");
-  if(!f.nome_tutor.trim()||f.telefone_tutor.replace(/\\D/g,"").length<10)throw new Error("Informe nome e telefone válido com DDD.");
+  if(!f.consentimento)throw new Error("É necessário aceitar o aviso de privacidade.");
+  if(!f.confirmou_responsavel)throw new Error("Confirme que você é responsável ou autorizado a cadastrar.");
+  if(!f.nome_tutor.trim()||f.telefone_tutor.replace(/\D/g,"").length<10)throw new Error("Informe nome e telefone válido com DDD.");
   if(!f.rua||!f.chacara.trim())throw new Error("Selecione a rua e informe a identificação da chácara.");
   const current=f.nome_animal.trim()?{nome:f.nome_animal.trim(),especie:f.especie,sexo:f.sexo,raca:f.raca.trim(),porte:f.porte,cor:f.cor.trim(),idade_aproximada:f.idade_estimada.trim(),castrado:f.castrado,observacoes:f.observacoes.trim()}:null;
   const lista=[...animais.map(a=>({nome:a.nome_animal,especie:a.especie,sexo:a.sexo,raca:a.raca,porte:a.porte,cor:a.cor,idade_aproximada:a.idade_estimada,castrado:a.castrado,observacoes:a.observacoes})),...(current?[current]:[])];
