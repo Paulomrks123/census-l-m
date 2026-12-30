@@ -144,6 +144,8 @@ declare
   v_request public.solicitacoes_publicas%rowtype;
   v_tutor_id uuid;
   v_animal_id uuid;
+  v_chacara_id uuid;
+  v_setor_id uuid;
   v_item record;
 begin
   if not public.has_role(auth.uid(),'admin') then raise exception 'Apenas administradores podem revisar solicitações.'; end if;
@@ -158,8 +160,16 @@ begin
     update public.solicitacoes_publicas set status='correcao_solicitada',reviewed_by=auth.uid(),reviewed_at=now(),review_notes=nullif(left(p_review_notes,2000),'') where id=p_request_id;
     return null;
   end if;
+  v_chacara_id := v_request.chacara_id;
+  if v_chacara_id is null and v_request.rua_id is not null and nullif(trim(v_request.chacara_nome),'') is not null then
+    select setor_id into v_setor_id from public.ruas where id=v_request.rua_id;
+    if v_setor_id is not null then
+      insert into public.chacaras(setor_id,nome,codigo) values(v_setor_id,left(trim(v_request.chacara_nome),120),left(trim(v_request.numero),40))
+      on conflict(setor_id,nome) do update set ativo=true returning id into v_chacara_id;
+    end if;
+  end if;
   insert into public.tutores(nome_completo,telefone,email,rua_id,chacara_id,numero,complemento,observacoes,created_by)
-  values(v_request.nome_tutor,v_request.telefone_tutor,v_request.email_tutor,v_request.rua_id,v_request.chacara_id,v_request.numero,v_request.complemento,v_request.referencia,auth.uid())
+  values(v_request.nome_tutor,v_request.telefone_tutor,v_request.email_tutor,v_request.rua_id,v_chacara_id,v_request.numero,v_request.complemento,v_request.referencia,auth.uid())
   returning id into v_tutor_id;
 
   for v_item in select * from public.solicitacao_animais where solicitacao_id=p_request_id order by created_at loop
