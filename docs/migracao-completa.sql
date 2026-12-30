@@ -164,7 +164,7 @@ begin
 
   for v_item in select * from public.solicitacao_animais where solicitacao_id=p_request_id order by created_at loop
     insert into public.animais(nome,especie,sexo,raca,porte,cor,idade_estimada,castrado,microchip,tutor_id,rua_id,chacara_id,observacoes,foto_path,created_by)
-    values(v_item.nome,v_item.especie,v_item.sexo,v_item.raca,v_item.porte,v_item.cor,v_item.idade_estimada,v_item.castrado,v_item.microchip,v_tutor_id,v_request.rua_id,v_request.chacara_id,v_item.observacoes,v_item.foto_path,auth.uid())
+    values(v_item.nome,v_item.especie,v_item.sexo,v_item.raca,v_item.porte,v_item.cor,v_item.idade_estimada,v_item.castrado,v_item.microchip,v_tutor_id,v_request.rua_id,v_chacara_id,v_item.observacoes,v_item.foto_path,auth.uid())
     returning id into v_animal_id;
     if v_item.foto_path is not null then
       insert into public.anexos(animal_id,storage_path,nome_arquivo,mime_type,created_by)
