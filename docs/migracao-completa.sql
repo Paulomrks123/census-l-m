@@ -29,6 +29,9 @@ drop policy if exists "Equipe lê animais da solicitação" on public.solicitaca
 create policy "Equipe lê animais da solicitação" on public.solicitacao_animais
 for select to authenticated using ((select public.is_staff((select auth.uid()))));
 
+alter table public.solicitacoes_publicas drop constraint if exists solicitacoes_publicas_status_check;
+alter table public.solicitacoes_publicas add constraint solicitacoes_publicas_status_check check (status in ('pendente','aprovado','rejeitado','correcao_solicitada'));
+
 alter table public.solicitacoes_publicas
   add column if not exists consentimento_lgpd boolean not null default false,
   add column if not exists consentimento_em timestamptz,
@@ -63,13 +66,17 @@ begin
   if length(trim(coalesce(p_payload->>'chacara_identificacao',''))) < 1 then raise exception 'Informe a identificação da chácara.'; end if;
   if coalesce(p_payload->>'confirmou_responsavel','false') <> 'true' then raise exception 'Confirme que você é responsável ou autorizado.'; end if;
   v_animals := p_payload->'animais';
-  if jsonb_typeof(v_animals) <> 'array' or jsonb_array_length(v_animals) < 1 or jsonb_array_length(v_animals) > 30 then raise exception 'Cadastre de 1 a 30 animais.'; end if;
+  if coalesce(jsonb_typeof(v_animals),'') <> 'array' or jsonb_array_length(v_animals) < 1 or jsonb_array_length(v_animals) > 30 then raise exception 'Cadastre de 1 a 30 animais.'; end if;
   v_first := v_animals->0;
   v_phone := trim(p_payload->>'telefone');
   v_rua_id := nullif(p_payload->>'rua_id','')::uuid;
   v_chacara_id := nullif(p_payload->>'chacara_id','')::uuid;
   if v_rua_id is not null and not exists(select 1 from public.ruas where id=v_rua_id and ativo) then raise exception 'Rua inválida.'; end if;
   if v_chacara_id is not null and not exists(select 1 from public.chacaras where id=v_chacara_id and ativo) then raise exception 'Chácara inválida.'; end if;
+
+  perform set_config('app.censo_consentimento_lgpd','true',true);
+  perform set_config('app.censo_rua_nome',left(coalesce(p_payload->>'rua_nome',''),120),true);
+  perform set_config('app.censo_chacara_nome',left(coalesce(p_payload->>'chacara_identificacao',''),120),true);
 
   insert into public.solicitacoes_publicas(
     nome_tutor,telefone_tutor,email_tutor,rua_id,chacara_id,numero,complemento,
