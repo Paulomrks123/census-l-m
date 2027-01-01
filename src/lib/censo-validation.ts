@@ -1,4 +1,4 @@
-export type AnimalDraft = { nome?: string; especie?: string };
+export type AnimalDraft = { nome?: string | undefined; especie?: string | undefined };
 
 export function normalizePhone(value: string): string {
   return value.replace(/\D/g, "");
