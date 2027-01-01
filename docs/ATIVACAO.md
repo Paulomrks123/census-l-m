@@ -10,7 +10,7 @@ A migração base `0000_criar_base_censo_animais.sql` já está registrada no ba
 
 Depois da migração:
 1. Em Authentication → Users, crie a conta do primeiro administrador.
-2. Execute o INSERT comentado no final de `docs/ativacao-inicial.sql`, substituindo `SEU_EMAIL_ADMIN` pelo e-mail exato da conta criada.
+2. O papel de administrador está vinculado à conta `iasyst.site@gmail.com`. Para trocar o responsável, use a aba Configurações do painel.
 3. Configure Authentication → URL Configuration com a URL pública e os redirecionamentos de acesso.
 4. Teste o cadastro, a consulta de protocolo e a aprovação usando dados fictícios antes de divulgar o formulário.
 
