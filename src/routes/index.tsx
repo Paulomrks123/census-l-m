@@ -20,7 +20,7 @@ const initial:Form={nome_tutor:"",telefone_tutor:"",email_tutor:"",rua:"",chacar
 const streets = ["Rua Paraná","Rua Amapá","Rua Maranhão","Rua Minas Gerais","Rua Alagoas","Rua Brasil","Rua Amazonas","Rua Mato Grosso","Rua Goiás","Rua Vitória","Rua Santa Luzia"];
 
 function Home(){
- const [f,setF]=useState<Form>(initial),[animais,setAnimais]=useState<Partial<Form>[]>([]),[mode,setMode]=useState<"cadastro"|"consulta">("cadastro"),[protocol,setProtocol]=useState(""),[result,setResult]=useState<any>(null),[phoneLast4,setPhoneLast4]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[menuOpen,setMenuOpen]=useState(false);
+ const [f,setF]=useState<Form>(initial),[animais,setAnimais]=useState<any[]>([]),[fotoAnimal,setFotoAnimal]=useState<File|null>(null),[mode,setMode]=useState<"cadastro"|"consulta">("cadastro"),[protocol,setProtocol]=useState(""),[result,setResult]=useState<any>(null),[phoneLast4,setPhoneLast4]=useState(""),[notice,setNotice]=useState(""),[busy,setBusy]=useState(false),[menuOpen,setMenuOpen]=useState(false);
  const change=(k:keyof Form,v:string|boolean)=>setF(o=>({...o,[k]:v}));
  async function submit(e:FormEvent){e.preventDefault();setBusy(true);setNotice("");try{
   if(!f.consentimento)throw new Error("É necessário aceitar o aviso de privacidade.");
@@ -28,16 +28,24 @@ function Home(){
   if(!f.nome_tutor.trim()||!isValidBrazilianPhone(f.telefone_tutor))throw new Error("Informe nome e telefone válido com DDD.");
   if(!f.rua||!f.chacara.trim())throw new Error("Selecione a rua e informe a identificação da chácara.");
   const current=f.nome_animal.trim()?{nome:f.nome_animal.trim(),especie:f.especie,sexo:f.sexo,raca:f.raca.trim(),porte:f.porte,cor:f.cor.trim(),idade_aproximada:f.idade_estimada.trim(),castrado:f.castrado,observacoes:f.observacoes.trim()}:null;
-  const lista=[...animais.map(a=>({nome:a.nome_animal,especie:a.especie,sexo:a.sexo,raca:a.raca,porte:a.porte,cor:a.cor,idade_aproximada:a.idade_estimada,castrado:a.castrado,observacoes:a.observacoes})),...(current?[current]:[])];
+  const lista=[...animais.map(a=>({nome:a.nome_animal,especie:a.especie,sexo:a.sexo,raca:a.raca,porte:a.porte,cor:a.cor,idade_aproximada:a.idade_estimada,castrado:a.castrado,observacoes:a.observacoes,foto:a.foto})),...(current?[{...current,foto:fotoAnimal}]:[])];
   const animalError=validateAnimalBatch(lista);if(animalError)throw new Error(animalError);
-  const primeiroAnimal=lista[0];
+  const animaisComFoto=await Promise.all(lista.map(async (animal:any)=>{
+   if(!animal.foto)return {...animal,foto_path:null};
+   const ext=animal.foto.name.split(".").pop()?.toLowerCase()||"jpg";
+   const path=`solicitacoes/${crypto.randomUUID()}.${ext}`;
+   const {error:uploadError}=await supabase.storage.from("censo-anexos").upload(path,animal.foto,{contentType:animal.foto.type,upsert:false});
+   if(uploadError)throw new Error("Não foi possível enviar a foto. Verifique a permissão de anexos e tente novamente.");
+   return {...animal,foto_path:path};
+  }));
+  const primeiroAnimal=animaisComFoto[0];
   const payload={
    // Campos atuais da migração completa.
    responsavel_nome:f.nome_tutor.trim(),telefone:f.telefone_tutor.trim(),email:f.email_tutor.trim()||null,
    rua_nome:f.rua.trim(),chacara_identificacao:f.chacara.trim(),numero:f.numero.trim(),
    endereco:f.numero.trim(),referencia:"",observacoes_chacara:f.observacoes.trim(),
    confirmou_responsavel:f.confirmou_responsavel,autoriza_nome_relatorio:false,
-   consentimento_lgpd:true,animais:lista,
+   consentimento_lgpd:true,animais:animaisComFoto.map(({foto,...animal}:any)=>animal),
    // Compatibilidade com a função RPC da migração anterior, ainda presente em alguns bancos.
    nome_tutor:f.nome_tutor.trim(),telefone_tutor:f.telefone_tutor.trim(),
    email_tutor:f.email_tutor.trim()||null,nome_animal:primeiroAnimal.nome,
@@ -46,7 +54,7 @@ function Home(){
    idade_estimada:primeiroAnimal.idade_aproximada,observacoes:f.observacoes.trim()
   };
   const {data,error}=await (supabase as any).rpc("submit_public_request",{p_payload:payload});if(error)throw error;
-  setProtocol(String(data));setNotice("Cadastro recebido! Guarde o protocolo: "+data);setResult(null);setF(initial);setAnimais([]);setMode("consulta");
+  setProtocol(String(data));setNotice("Cadastro recebido! Guarde o protocolo: "+data);setResult(null);setF(initial);setAnimais([]);setFotoAnimal(null);setMode("consulta");
  }catch(e:any){setNotice(e.message||"Não foi possível enviar o cadastro.");}finally{setBusy(false);}}
  async function lookup(e:FormEvent){e.preventDefault();setBusy(true);setResult(null);setNotice("");try{const {data,error}=await (supabase as any).rpc("consultar_protocolo",{p_protocolo:protocol.trim().toUpperCase(),p_ultimos4:phoneLast4});if(error)throw error;const row=Array.isArray(data)?data[0]:data;if(!row)throw new Error("Protocolo não encontrado.");setResult(row);}catch(e:any){setNotice(e.message||"Falha na consulta.");}finally{setBusy(false);}}
  return <div className="min-h-screen bg-[#F5F7F5] flex flex-col text-[#18241D]">
@@ -81,11 +89,11 @@ function Home(){
        <h4 className="mb-3 text-sm font-bold text-[#14452F]">3. Animal</h4>
        <div className="grid gap-3 sm:grid-cols-2"><Field label="Nome do animal *" value={f.nome_animal} required onChange={v=>change("nome_animal",v)}/><Select label="Espécie *" value={f.especie} onChange={v=>change("especie",v)} options={[[ "cao", "Cachorro" ],[ "gato", "Gato" ],[ "outro", "Outro" ]]}/></div>
        
-        <div className="mt-3 grid gap-3 sm:grid-cols-2"><Select label="Sexo" value={f.sexo} onChange={v=>change("sexo",v)} options={[[ "desconhecido", "Não sei" ],[ "macho", "Macho" ],[ "femea", "Fêmea" ]]}/><Select label="Porte" value={f.porte} onChange={v=>change("porte",v)} options={[[ "", "Não informado" ],[ "pequeno", "Pequeno" ],[ "medio", "Médio" ],[ "grande", "Grande" ]]}/><Field label="Raça" value={f.raca} onChange={v=>change("raca",v)}/><Field label="Cor" value={f.cor} onChange={v=>change("cor",v)}/><Field label="Idade aproximada" value={f.idade_estimada} onChange={v=>change("idade_estimada",v)} placeholder="Ex.: 2 anos"/></div>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2"><Select label="Sexo" value={f.sexo} onChange={v=>change("sexo",v)} options={[[ "desconhecido", "Não sei" ],[ "macho", "Macho" ],[ "femea", "Fêmea" ]]}/><Select label="Porte" value={f.porte} onChange={v=>change("porte",v)} options={[[ "", "Não informado" ],[ "pequeno", "Pequeno" ],[ "medio", "Médio" ],[ "grande", "Grande" ]]}/><Field label="Raça" value={f.raca} onChange={v=>change("raca",v)}/><Field label="Cor" value={f.cor} onChange={v=>change("cor",v)}/><Field label="Idade aproximada" value={f.idade_estimada} onChange={v=>change("idade_estimada",v)} placeholder="Ex.: 2 anos"/></div>\n        <label className="mt-3 block text-sm font-medium text-[#3D4B43]">Foto do animal (opcional)<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setFotoAnimal(e.target.files?.[0]??null)} className="mt-2 block w-full rounded-lg border border-[#DDE4DF] bg-white p-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-[#EAF2EC] file:px-3 file:py-2 file:font-semibold file:text-[#14452F]"/></label>{fotoAnimal&&<p className="mt-1 text-xs text-[#718074]">Foto selecionada: {fotoAnimal.name}</p>}
         <label className="mt-3 flex items-center gap-3 rounded-lg bg-[#F5F7F3] p-3 text-sm"><input type="checkbox" checked={f.castrado} onChange={e=>change("castrado",e.target.checked)} className="accent-[#315b40]"/>Animal castrado</label>
         <label className="mt-3 block text-sm font-medium text-[#3D4B43]">Observações<textarea value={f.observacoes} onChange={e=>change("observacoes",e.target.value)} maxLength={2000} rows={2} className="mt-1 w-full rounded-xl border border-[#DDE4DF] p-3 outline-none focus:border-[#598565]"/></label>
        
-       <button type="button" onClick={()=>{if(!f.nome_animal.trim()){setNotice("Informe o nome do animal antes de adicioná-lo.");return;}setAnimais(old=>[...old,{nome_animal:f.nome_animal,especie:f.especie,sexo:f.sexo,raca:f.raca,porte:f.porte,cor:f.cor,idade_estimada:f.idade_estimada,castrado:f.castrado,observacoes:f.observacoes}]);setF(old=>({...old,nome_animal:"",raca:"",cor:"",idade_estimada:"",observacoes:"",castrado:false}));setNotice("");}} className="mt-3 w-full rounded-lg border border-[#C8E2D2] bg-[#F2F7F4] p-3 text-sm font-semibold text-[#14452F]">+ Adicionar outro animal</button>
+       <button type="button" onClick={()=>{if(!f.nome_animal.trim()){setNotice("Informe o nome do animal antes de adicioná-lo.");return;}setAnimais(old=>[...old,{nome_animal:f.nome_animal,especie:f.especie,sexo:f.sexo,raca:f.raca,porte:f.porte,cor:f.cor,idade_estimada:f.idade_estimada,castrado:f.castrado,observacoes:f.observacoes,foto:fotoAnimal}]);setFotoAnimal(null);setF(old=>({...old,nome_animal:"",raca:"",cor:"",idade_estimada:"",observacoes:"",castrado:false}));setNotice("");}} className="mt-3 w-full rounded-lg border border-[#C8E2D2] bg-[#F2F7F4] p-3 text-sm font-semibold text-[#14452F]">+ Adicionar outro animal</button>
        {animais.length>0&&<div className="mt-3 rounded-lg bg-[#F8FAF7] p-3 text-sm"><b>Animais adicionados ({animais.length})</b>{animais.map((a,i)=><div key={i} className="mt-2 flex justify-between gap-2"><span>{i+1}. {a.nome_animal} — {a.especie==="cao"?"Cachorro":a.especie==="gato"?"Gato":"Outro"}</span><button type="button" onClick={()=>setAnimais(old=>old.filter((_,j)=>i!==j))} className="text-red-700">Remover</button></div>)}</div>}
       </div>
       <div className="space-y-3 rounded-xl bg-[#F5F7F3] p-4">
