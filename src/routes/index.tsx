@@ -30,7 +30,21 @@ function Home(){
   const current=f.nome_animal.trim()?{nome:f.nome_animal.trim(),especie:f.especie,sexo:f.sexo,raca:f.raca.trim(),porte:f.porte,cor:f.cor.trim(),idade_aproximada:f.idade_estimada.trim(),castrado:f.castrado,observacoes:f.observacoes.trim()}:null;
   const lista=[...animais.map(a=>({nome:a.nome_animal,especie:a.especie,sexo:a.sexo,raca:a.raca,porte:a.porte,cor:a.cor,idade_aproximada:a.idade_estimada,castrado:a.castrado,observacoes:a.observacoes})),...(current?[current]:[])];
   const animalError=validateAnimalBatch(lista);if(animalError)throw new Error(animalError);
-  const payload={responsavel_nome:f.nome_tutor.trim(),telefone:f.telefone_tutor.trim(),email:f.email_tutor.trim()||null,rua_nome:f.rua.trim(),chacara_identificacao:f.chacara.trim(),numero:f.numero.trim(),endereco:f.numero.trim(),referencia:"",observacoes_chacara:f.observacoes.trim(),confirmou_responsavel:f.confirmou_responsavel,autoriza_nome_relatorio:false,consentimento_lgpd:true,animais:lista};
+  const primeiroAnimal=lista[0];
+  const payload={
+   // Campos atuais da migração completa.
+   responsavel_nome:f.nome_tutor.trim(),telefone:f.telefone_tutor.trim(),email:f.email_tutor.trim()||null,
+   rua_nome:f.rua.trim(),chacara_identificacao:f.chacara.trim(),numero:f.numero.trim(),
+   endereco:f.numero.trim(),referencia:"",observacoes_chacara:f.observacoes.trim(),
+   confirmou_responsavel:f.confirmou_responsavel,autoriza_nome_relatorio:false,
+   consentimento_lgpd:true,animais:lista,
+   // Compatibilidade com a função RPC da migração anterior, ainda presente em alguns bancos.
+   nome_tutor:f.nome_tutor.trim(),telefone_tutor:f.telefone_tutor.trim(),
+   email_tutor:f.email_tutor.trim()||null,nome_animal:primeiroAnimal.nome,
+   especie:primeiroAnimal.especie,sexo:primeiroAnimal.sexo,
+   raca:primeiroAnimal.raca,porte:primeiroAnimal.porte,cor:primeiroAnimal.cor,
+   idade_estimada:primeiroAnimal.idade_aproximada,observacoes:f.observacoes.trim()
+  };
   const {data,error}=await (supabase as any).rpc("submit_public_request",{p_payload:payload});if(error)throw error;
   setProtocol(String(data));setNotice("Cadastro recebido! Guarde o protocolo: "+data);setResult(null);setF(initial);setAnimais([]);setMode("consulta");
  }catch(e:any){setNotice(e.message||"Não foi possível enviar o cadastro.");}finally{setBusy(false);}}
