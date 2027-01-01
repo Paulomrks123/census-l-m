@@ -54,6 +54,10 @@ on conflict (sigla) do update
 set ultimo_numero = greatest(public.protocolos_sequencia_rua.ultimo_numero, excluded.ultimo_numero),
     updated_at = now();
 
+-- Preserva também a identificação livre da chácara informada no formulário.
+alter table public.solicitacoes_publicas
+  add column if not exists chacara_identificacao text;
+
 -- A RPC pública passa a resolver rua_nome enviado pelo formulário e gera o protocolo
 -- antes de inserir. Mantém os campos legados esperados pelo frontend atual.
 create or replace function public.submit_public_request(p_payload jsonb)
@@ -129,7 +133,7 @@ begin
 
   insert into public.solicitacoes_publicas (
     protocolo, nome_tutor, telefone_tutor, email_tutor, rua_id, chacara_id,
-    numero, complemento, nome_animal, especie, sexo, raca, porte, cor,
+    chacara_identificacao, numero, complemento, nome_animal, especie, sexo, raca, porte, cor,
     idade_estimada, castrado, observacoes, foto_path
   ) values (
     v_protocolo,
@@ -138,6 +142,7 @@ begin
     v_email,
     v_rua_id,
     v_chacara_id,
+    nullif(trim(coalesce(p_payload ->> 'chacara_identificacao', '')), ''),
     nullif(trim(coalesce(p_payload ->> 'numero', p_payload ->> 'endereco', '')), ''),
     nullif(trim(coalesce(p_payload ->> 'complemento', '')), ''),
     v_nome_animal,
