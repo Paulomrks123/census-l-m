@@ -10,6 +10,8 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    env:
+      LOVABLE_DB_MIGRATION_URL: ${{ secrets.LOVABLE_DB_MIGRATION_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -18,9 +20,7 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bunx prettier --write "src/routes/index.tsx" "src/routes/admin.tsx" "src/routeTree.gen.ts" "src/lib/censo-validation.ts" "src/lib/censo-validation.test.ts"
       - name: Apply database migrations when configured
-        if: ${{ secrets.LOVABLE_DB_MIGRATION_URL != '' }}
-        env:
-          LOVABLE_DB_MIGRATION_URL: ${{ secrets.LOVABLE_DB_MIGRATION_URL }}
+        if: ${{ env.LOVABLE_DB_MIGRATION_URL != '' }}
         run: bun run db:migrate
       - run: bun run lint
       - run: bun run test
