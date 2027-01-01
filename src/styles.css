@@ -162,3 +162,35 @@
     color: var(--color-foreground);
   }
 }
+
+
+/* Censo Lurdes Meireles — refinamento visual do painel administrativo */
+.admin-dashboard { background: #f1f5f1; color: #173f2e; }
+.admin-dashboard__header { background: linear-gradient(115deg,#123f2c 0%,#1d583d 58%,#2c6949 100%); box-shadow: 0 8px 28px rgba(18,63,44,.12); }
+.admin-dashboard__header > div { min-height: 104px; }
+.admin-dashboard__header h1 { font-family: "Plus Jakarta Sans",sans-serif; font-size: clamp(1.35rem,2vw,1.8rem); letter-spacing: -.035em; }
+.admin-dashboard__header a { color: #d4e8d9; }
+.admin-dashboard__header button { border: 1px solid rgba(255,255,255,.24); border-radius: 999px; padding: .45rem .9rem; text-decoration: none; }
+.admin-dashboard > div { padding-top: clamp(1.5rem,3vw,2.75rem); padding-bottom: 3rem; }
+.admin-dashboard > div > .grid > div { border: 1px solid #dce7de; border-radius: 1.15rem; background: linear-gradient(145deg,#fff 0%,#f9fcf9 100%); box-shadow: 0 5px 18px rgba(25,65,44,.045); }
+.admin-dashboard > div > .grid > div > div:last-child { color: #174b35; font-family: "Plus Jakarta Sans",sans-serif; font-size: 2.15rem; letter-spacing: -.04em; }
+.admin-dashboard > div > div:nth-of-type(2) { gap: .65rem; }
+.admin-dashboard > div > div:nth-of-type(2) button { border-radius: .85rem; transition: transform .18s ease, box-shadow .18s ease, background .18s ease; }
+.admin-dashboard > div > div:nth-of-type(2) button:hover { transform: translateY(-1px); box-shadow: 0 5px 14px rgba(23,63,46,.09); }
+.admin-dashboard section { border-color: #dce7de; border-radius: 1.2rem; box-shadow: 0 8px 28px rgba(25,65,44,.045); }
+.admin-dashboard section > div:first-child { border-color: #e4ece5; }
+.admin-dashboard table thead { background: #edf4ee; color: #557362; }
+.admin-dashboard table tbody tr { transition: background .16s ease; }
+.admin-dashboard table tbody tr:hover { background: #f7faf7; }
+.admin-dashboard table th { font-weight: 700; letter-spacing: .055em; }
+.admin-dashboard table td { padding-top: 1rem; padding-bottom: 1rem; }
+.admin-dashboard input, .admin-dashboard select { min-height: 46px; border-color: #d7e3d9; border-radius: .8rem; background: #fff; }
+.admin-dashboard input:focus, .admin-dashboard select:focus { outline: 2px solid #b8d6c1; outline-offset: 1px; }
+@media (max-width: 640px) {
+  .admin-dashboard__header > div { min-height: 92px; align-items: flex-start; flex-direction: column; gap: .7rem; }
+  .admin-dashboard__header > div > div:last-child { display: flex; align-items: center; gap: .65rem; text-align: left; }
+  .admin-dashboard table { min-width: 680px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-dashboard * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
