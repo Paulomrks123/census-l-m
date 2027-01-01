@@ -32,6 +32,8 @@ function Home(){
   const animalError=validateAnimalBatch(lista);if(animalError)throw new Error(animalError);
   const animaisComFoto=await Promise.all(lista.map(async (animal:any)=>{
    if(!animal.foto)return {...animal,foto_path:null};
+   if(animal.foto.size>5*1024*1024)throw new Error("Cada foto deve ter no máximo 5 MB.");
+   if(!["image/jpeg","image/png","image/webp"].includes(animal.foto.type))throw new Error("Use uma foto JPG, PNG ou WebP.");
    const ext=animal.foto.name.split(".").pop()?.toLowerCase()||"jpg";
    const path=`solicitacoes/${crypto.randomUUID()}.${ext}`;
    const {error:uploadError}=await supabase.storage.from("censo-anexos").upload(path,animal.foto,{contentType:animal.foto.type,upsert:false});
