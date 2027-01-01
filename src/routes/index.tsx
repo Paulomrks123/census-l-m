@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { ArrowRight, Menu, PawPrint, Search, ShieldCheck, X } from "lucide-react";
+import { ArrowRight, Bell, Menu, PawPrint, Search, ShieldCheck, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { isValidBrazilianPhone, validateAnimalBatch } from "@/lib/censo-validation";
 
@@ -62,9 +62,9 @@ function Home(){
  return <div className="min-h-screen bg-[#F5F7F5] flex flex-col text-[#18241D]">
   <header className="sticky top-0 z-30 border-b border-[#E2E7E3] bg-white"><div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
    <a href="/" className="shrink-0 whitespace-nowrap text-base font-bold tracking-tight text-[#14452F] sm:text-lg">Censo Lurdes Meireles</a>
-   <nav className="hidden items-center gap-6 text-sm font-medium text-[#3D4B43] md:flex"><a href="#cadastro" className="hover:text-[#14452F]">Cadastrar Animais</a><a href="#acompanhar" onClick={()=>setMode("consulta")} className="hover:text-[#14452F]">Acompanhar Protocolo</a><a href="/admin" className="hover:text-[#14452F]">Administração</a></nav>
+   <nav className="hidden items-center gap-6 text-sm font-medium text-[#3D4B43] md:flex"><a href="#cadastro" className="hover:text-[#14452F]">Cadastrar Animais</a><a href="#acompanhar" onClick={()=>setMode("consulta")} className="hover:text-[#14452F]">Acompanhar Protocolo</a><a href="/admin#aprovacao" className="inline-flex items-center gap-2 rounded-lg border border-[#C8E2D2] bg-[#F2F7F4] px-3 py-2 text-[#14452F] hover:bg-[#E7F1E9]"><Bell className="h-4 w-4"/> Analisar novos cadastros</a></nav>
    <div className="flex shrink-0 items-center gap-2"><a href="#cadastro" className="hidden rounded-lg bg-[#14452F] px-4 py-2 text-sm font-semibold text-white hover:bg-[#103524] sm:inline-flex">Iniciar Cadastro</a><button type="button" onClick={()=>setMenuOpen(v=>!v)} className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#14452F] hover:bg-[#EEF3EF] md:hidden" aria-label={menuOpen?"Fechar menu":"Abrir menu"}>{menuOpen?<X className="h-5 w-5"/>:<Menu className="h-5 w-5"/>}</button></div>
-  </div>{menuOpen&&<div className="space-y-1 border-t border-[#E2E7E3] bg-white px-4 py-3 md:hidden"><a onClick={()=>setMenuOpen(false)} href="#cadastro" className="block rounded-lg bg-[#14452F] px-3 py-3 text-sm font-semibold text-white">Cadastrar meus animais</a><a onClick={()=>{setMenuOpen(false);setMode("consulta")}} href="#acompanhar" className="block rounded-lg px-3 py-3 text-sm font-medium">Acompanhar Protocolo</a><a href="/admin" className="block rounded-lg px-3 py-3 text-sm font-medium">Área Administrativa</a></div>}</header>
+  </div>{menuOpen&&<div className="space-y-1 border-t border-[#E2E7E3] bg-white px-4 py-3 md:hidden"><a onClick={()=>setMenuOpen(false)} href="#cadastro" className="block rounded-lg bg-[#14452F] px-3 py-3 text-sm font-semibold text-white">Cadastrar meus animais</a><a onClick={()=>{setMenuOpen(false);setMode("consulta")}} href="#acompanhar" className="block rounded-lg px-3 py-3 text-sm font-medium">Acompanhar Protocolo</a><a href="/admin#aprovacao" className="flex items-center gap-2 rounded-lg px-3 py-3 text-sm font-semibold text-[#14452F]"><Bell className="h-4 w-4"/> Analisar novos cadastros</a></div>}</header>
   <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-9 lg:px-8">
    <section className="mx-auto mb-7 max-w-3xl text-center">
     <p className="text-xs font-semibold uppercase tracking-wider text-[#2A7954]">Setor de Chácaras Lurdes Meireles</p>
